@@ -12,7 +12,10 @@ import '../check_out_view.dart';
 
 class Payment extends ConsumerWidget {
      final CartItemDetail itemDetail;
-  const Payment(this.itemDetail, {super.key});
+      final VoidCallback onNextStep;
+
+
+  const Payment(this.itemDetail, this.onNextStep, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,13 +144,9 @@ class Payment extends ConsumerWidget {
                                             buttonText: "Place my order",
 
                                             onProceed: () {
-                                              Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      CheckOutView(itemDetail),
-                                                ),
-                                              );
+                                              Navigator.pop(context);
+                                              onNextStep();
+
                                             },
                                           ),
                                         );

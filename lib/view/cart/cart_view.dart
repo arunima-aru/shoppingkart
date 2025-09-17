@@ -104,7 +104,7 @@ class _CartViewState extends ConsumerState<CartView> {
                                             buttonText: "Proceed to Checkout",
 
                                             onProceed: () {
-                                              Navigator.push(
+                                              Navigator.pushReplacement(
                                                 context,
                                                 MaterialPageRoute(
                                                   builder: (_) =>

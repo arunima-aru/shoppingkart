@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shopping_cart/constants/color.dart';
 import 'package:shopping_cart/view/home/home_view.dart';
+import 'package:shopping_cart/view/order/order_view.dart';
 
 class LandingView extends ConsumerStatefulWidget {
   const LandingView({super.key});
@@ -23,7 +24,7 @@ class _LandingViewState extends ConsumerState<LandingView> {
 
  final List<Widget> _pages = [
     const HomeView(),
-    Center(child: Text('Profile')),
+    OrderView(),
     Center(child: Text('Cart')),
   ];
 
@@ -68,12 +69,12 @@ class _LandingViewState extends ConsumerState<LandingView> {
             iconData = "assets/images/home.svg";
             label = 'Home';
             break;
-          case 'profile':
-            iconData = "assets/images/home.svg";
+          case 'cart':
+            iconData = "assets/images/ic_cart.svg";
             label = 'Profile';
             break;
-          case 'cart':
-            iconData = "assets/images/home.svg";
+          case 'profile':
+            iconData = "assets/images/ic_profile.svg";
             label = 'Cart';
             break;
           default:
@@ -128,7 +129,7 @@ class _LandingViewState extends ConsumerState<LandingView> {
         SnackBar(
           content: const Text('Double tap back button to exit'),
           duration: const Duration(seconds: 1),
-          backgroundColor: Colors.white,
+          backgroundColor: Colors.blue,
         ),
       );
       return false;

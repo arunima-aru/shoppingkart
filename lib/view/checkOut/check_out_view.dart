@@ -1,6 +1,7 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lottie/lottie.dart';
 import 'package:shopping_cart/constants/color.dart';
 import 'package:shopping_cart/utils/validator.dart';
 import 'package:shopping_cart/view/cart/widget/bottomsheet.dart';
@@ -15,23 +16,23 @@ import '../../provider/cart/add_cart_provider.dart';
 import '../../provider/checkOut/check_out_view_provider.dart';
 
 class CheckOutView extends ConsumerWidget {
-   final CartItemDetail itemDetail;
+  final CartItemDetail itemDetail;
   const CheckOutView(this.itemDetail, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    
     final _formKey = GlobalKey<FormState>();
 
     final currentStep = ref.watch(currentStepProvider);
     final stepController = ref.read(currentStepProvider.notifier);
     // Function to move to next step
     void goToNextStep(WidgetRef ref) {
-       final currentStep = ref.read(currentStepProvider);
+      final currentStep = ref.read(currentStepProvider);
 
       if (currentStep < 2) {
         // 2 is the maximum step index (0, 1, 2)
         ref.read(currentStepProvider.notifier).state = currentStep + 1;
-
       } else {
         // All steps completed, place order or show success
         print('All steps completed!');
@@ -40,14 +41,31 @@ class CheckOutView extends ConsumerWidget {
 
     // Function to go back to previous step
     void goToPreviousStep() {
+
+      print("current State currentStep $currentStep");
       if (currentStep > 0) {
         stepController.state = currentStep - 1;
+        
       } else {
-        Navigator.pop(context); // Exit if on first step
+       // Navigator.pop(context); // Exit if on first step
       }
     }
 
-    return Scaffold(
+
+      
+return PopScope(
+  canPop: true,
+  onPopInvoked: (didPop) {
+    final currentStep = ref.read(currentStepProvider);
+    if (!didPop && currentStep > 0) {
+      ref.read(currentStepProvider.notifier).state--;
+        goToPreviousStep( );
+
+    }
+  },
+
+
+    child:  Scaffold(
       appBar: AppBar(title: Text("Check Out")),
       body: Form(
         key: _formKey,
@@ -59,93 +77,42 @@ class CheckOutView extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 IconStepper(
-                  currentStep: 3,
+                  currentStep: currentStep,
                   icons: [
                     Icons.location_city,
                     Icons.card_membership,
                     Icons.check,
                   ],
                 ),
-                getStepContent(currentStep, context, _formKey,  () => goToNextStep(ref),ref,itemDetail),
+                getStepContent(
+                  currentStep,
+                  context,
+                  _formKey,
+                  () => goToNextStep(ref),
+                  ref,
+                  itemDetail,
+                ),
               ],
             ),
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
-class CustomTextFormField extends StatelessWidget {
-  final String? hint;
-  final String? Function(String?) validator;
 
-  const CustomTextFormField({super.key, this.hint, required this.validator});
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-        hintText: hint,
-      ),
-      validator: validator,
-    );
-  }
-}
-
-class RequiredLabel extends StatelessWidget {
-  final String label;
-
-  const RequiredLabel(this.label, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
-        text: label,
-        style: Theme.of(context).textTheme.bodyMedium,
-        children: const [
-          TextSpan(
-            text: ' *',
-            style: TextStyle(color: Colors.green),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-final deliveryOptions = [
-  DeliveryOption(
-    price: 'Free',
-    delivery: 'Delivery from 3 to 7 business days',
-    deliveryPlace: 'Delivery to home',
-  ),
-  DeliveryOption(
-    price: '9.90',
-    delivery: 'Delivery from 4 to 6 business days',
-    deliveryPlace: 'Delivery to home',
-  ),
-  DeliveryOption(
-    price: '9.90',
-    delivery: 'Delivery from 2 to 3 business days',
-    deliveryPlace: 'Fast Delivery',
-  ),
-];
 Widget getStepContent(
   int currentStep,
   BuildContext context,
   GlobalKey<FormState> formKey,
   VoidCallback onNextStep,
-  WidgetRef ref,CartItemDetail item
+  WidgetRef ref,
+  CartItemDetail item,
 ) {
-  
   switch (currentStep) {
     case 0:
       return Column(
-       
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(height: 10),
@@ -313,8 +280,7 @@ Widget getStepContent(
           GestureDetector(
             onTap: () {
               if (formKey.currentState!.validate()) {
-                 onNextStep();
-
+                onNextStep();
               } else {
                 print('Form has errors');
               }
@@ -341,29 +307,53 @@ Widget getStepContent(
         ],
       );
     case 1:
-     WidgetsBinding.instance.addPostFrameCallback((_) {
-    final hasShown = ref.read(priceSheetShownProvider);
-    if (!hasShown) {
-      CartItemBottomSheet(item:item,onProceed:(){},);
-      ref.read(priceSheetShownProvider.notifier).state = true;
-    }
-  });
-      return Payment(item);
-case 2:
-     return Column(
-      children: [
-        Text("Order Completed"),
-        Text("Thank you for your purchase \n You can view your order in 'My Orders' \n section"),
-                  GestureDetector(
-            onTap: (){},
+      //        WidgetsBinding.instance.addPostFrameCallback((_) {
+      //   final hasShown = ref.read(priceSheetShownProvider);
+      //   if (!hasShown && currentStep==1) {
+      //     showModalBottomSheet(
+      //       context: context,
+      //       isScrollControlled: true,
+      //       shape: RoundedRectangleBorder(
+      //         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      //       ),
+      //       builder: (_) {
+      //         return CartItemBottomSheet(
+      //           item: item,
+      //           onProceed: () {
+      //             Navigator.of(context).pop(); // Close the bottom sheet
+      //           onNextStep(); // Advance to Step 2
+      //           },
+      //         );
+      //       },
+      //     );
+      //     ref.read(priceSheetShownProvider.notifier).state = true;
+      //   }
+      // });
+    
+    return Payment(item,onNextStep);
+    case 2:
+      return Column(
+        children: [
+          SizedBox(height: 35,),
+          Text("Order Completed",style: AppTextStyles.textStyle_700_14.copyWith(fontSize: 25),),
+          SizedBox(height: 70,),
+          Lottie.asset("assets/lottie/Success.json"),
+          SizedBox(height: 55,),
+          Text(
+            " Thank you for your purchase \n You can view your order in 'My Orders' \n section ",
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 50,),
+          GestureDetector(
+            onTap: () {},
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                color: blackColor
-               // color: isButtonEnabled ? Colors.black : grey1Color,
+                color: Colors.black,
+                // color: isButtonEnabled ? Colors.black : grey1Color,
               ),
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(16.0),
                 child: Center(
                   child: Text(
                     "Continue Shipping",
@@ -375,16 +365,75 @@ case 2:
               ),
             ),
           ),
-     
-      ],
-     );
+        ],
+      );
     default:
       return Center(child: Text('Unknown Step'));
   }
 }
-   
-final List<String> iconNames = ['ic_money.svg', 'ic_credit_card.svg', 'ic_dot.svg'];
-final List<String> iconString = ["cash","creditcard",];
+class RequiredLabel extends StatelessWidget {
+  final String label;
+ const RequiredLabel(this.label, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        text: label,
+        style: Theme.of(context).textTheme.bodyMedium,
+        children: const [
+          TextSpan(
+            text: ' *',
+            style: TextStyle(color: Colors.green),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class CustomTextFormField extends StatelessWidget {
+  final String? hint;
+  final String? Function(String?) validator;
+ const CustomTextFormField({super.key, this.hint, required this.validator});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+        hintText: hint,
+      ),
+      validator: validator,
+    );
+  }
+}
+  
+final deliveryOptions = [
+  DeliveryOption(
+    price: 'Free',
+    delivery: 'Delivery from 3 to 7 business days',
+    deliveryPlace: 'Delivery to home',
+  ),
+  DeliveryOption(
+    price: '9.90',
+    delivery: 'Delivery from 4 to 6 business days',
+    deliveryPlace: 'Delivery to home',
+  ),
+  DeliveryOption(
+    price: '9.90',
+    delivery: 'Delivery from 2 to 3 business days',
+    deliveryPlace: 'Fast Delivery',
+  ),
+];
+ 
+final List<String> iconNames = [
+  'ic_money.svg',
+  'ic_credit_card.svg',
+  'ic_dot.svg',
+];
+final List<String> iconString = ["cash", "creditcard"];
 
 final List<String> paymentIcons = [
   'ic_paypal.svg',
@@ -393,36 +442,3 @@ final List<String> paymentIcons = [
   'ic_alipay.svg',
   'ic_amex.svg',
 ];
-
-// Column(
-//   children: [
-//     IconStepper(...),
-//     SizedBox(height: 10),
-//     getStepContent(),
-//   ],
-// )
-// IconStepper(
-//   activeStep: currentStep,
-//   icons: [
-//     Icon(Icons.location_city),
-//     Icon(Icons.card_membership),
-//     Icon(Icons.check),
-//   ],
-//   onStepReached: (index) {
-//     setState(() {
-//       currentStep = index;
-//     });
-//   },
-// ),
-// Widget getStepContent() {
-//   switch (currentStep) {
-//     case 0:
-//       return ShippingForm(formKey: _formKey); // your full shipping form
-//     case 1:
-//       return PaymentForm(); // payment screen widget
-//     case 2:
-//       return OrderConfirmation(); // final screen
-//     default:
-//       return SizedBox.shrink();
-//   }
-// }
